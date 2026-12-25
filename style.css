@@ -1,0 +1,21 @@
+:root {
+    --button-width: 50px;
+
+}
+
+.display {
+    background-color: antiquewhite;
+    width: calc(3 * var(--button-width));
+    height: var(--button-width);
+}
+.buttons { 
+    display: flex;
+    flex-wrap: wrap;
+    width: calc(3 * var(--button-width));
+    height: calc(5 * var(--button-width));
+}
+
+button { 
+    width: var(--button-width);
+    height: var(--button-width);
+}
