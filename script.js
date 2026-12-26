@@ -38,6 +38,7 @@ let oprBtns = document.querySelectorAll(".opr");
 let equals = document.querySelector("#equals");
 let oprClicked = false;
 let clearBtn = document.querySelector("#clear");
+let lastResult;
 
 function updateScreen() {
     display.textContent = num1 + operator + num2;
@@ -57,6 +58,10 @@ numBtns.forEach(btn => {
 oprBtns.forEach(btn => {
     btn.addEventListener("click", () => {
         if (oprClicked) { 
+            if (operator === "") { // to fix bug 8
+                operator = btn.textContent;
+                num1 = lastResult;
+            }
             if (num2 === "") { // to fix bug 2
                 operator = btn.textContent;
             } else {
@@ -83,8 +88,10 @@ equals.addEventListener("click", () => {
     if (num2 === "") { // to fix bug 4
         return;
     }
-    display.textContent = operate();
+    lastResult = operate();
+    display.textContent = lastResult;
     clear();
+    justEvaluated = true;
 })
 
 function clear() {
@@ -130,7 +137,7 @@ clearBtn.addEventListener("click", () => {
 // 78+2= => 80 => 3 => 78+23
 // need to make it stays at 3
 // solution: after clicking equals; reset num1, num2, operator to "" 
-// (cant reset oprClicked to false cuz want to allow this: 78+2 => 80 => 80+)
+// (cant reset oprClicked to false cuz want to allow this: 78+2= => 80 => 80+)
 // (so that any number stays being num2)
 // new problem: 78+2= => 80 => 3 => 3+ => undefined+
 // its cuz operator being "" isnt listed in operate() func
@@ -144,3 +151,13 @@ clearBtn.addEventListener("click", () => {
 // bug 7
 // /78 => / => 0/
 // solved together with bug 6
+
+// bug 8
+// we've dealt with
+// this: 5+5+ => 10+
+// this: 5++ => 5+
+// but not this: 1+4= => 5+ => + => +4= => 4 
+// not the same as this btw: 5+ => 5+4= => 9 
+// solution: if oprClicked = true and operator==="", operator = btn.textContent
+// remember that since clear() happens after equals, we also need to set num1 = lastResult
+// where we do lastResult = operate() so that we can set num1 = lastResult after clear()
