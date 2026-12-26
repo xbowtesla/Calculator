@@ -66,9 +66,13 @@ oprBtns.forEach(btn => {
                 num2 = "";
             }
         } else { 
-            // here next num will also stuck being num2, cuz nothing turns oprClicked to false
-            operator = btn.textContent;
-            oprClicked = true; 
+            if (num1 === "") { // to fix bug 6 and 7
+                num1 += btn.textContent;
+            } else {
+                // here next num will also stuck being num2, cuz nothing turns oprClicked to false
+                operator = btn.textContent;
+                oprClicked = true; 
+            }
         }
         updateScreen();
     })
@@ -131,3 +135,12 @@ clearBtn.addEventListener("click", () => {
 // new problem: 78+2= => 80 => 3 => 3+ => undefined+
 // its cuz operator being "" isnt listed in operate() func
 // solution: add else if (operator === "") in operate() func
+
+// bug 6
+// /78 => = => 0
+// need to let it be 
+// solution: if num1==="", operators are treated as num1
+
+// bug 7
+// /78 => / => 0/
+// solved together with bug 6
