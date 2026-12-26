@@ -27,7 +27,7 @@ function operate() {
         return multiply(+num1, +num2);
     } else if (operator === "/"){
         return divide(+num1, +num2);
-    } else if (operator === ""){ // to fix bug 5
+    } else if (operator === ""){ // to fix bug 5 and 4
         return add(+num1, +num2);
     }
 }
@@ -57,8 +57,8 @@ numBtns.forEach(btn => {
 oprBtns.forEach(btn => {
     btn.addEventListener("click", () => {
         if (oprClicked) { 
-            if (typeof num2 !== Number) { // to fix bug 2
-                num2 = btn.textContent
+            if (num2 === "") { // to fix bug 2
+                operator = btn.textContent;
             } else {
                 // 78-2- => 76- => 76-4- => 72- (next num will always stuck being num2 btw)
                 num1 = operate();
@@ -76,6 +76,9 @@ oprBtns.forEach(btn => {
 })
 
 equals.addEventListener("click", () => {
+    if (num2 === "") { // to fix bug 4
+        return;
+    }
     display.textContent = operate();
     clear();
 })
@@ -102,24 +105,22 @@ clearBtn.addEventListener("click", () => {
 // bug 2
 // 78** => 0* (makes sense cuz num2="" or +num2 = 0)
 // need to make it becomes 78*
-// or even better, just let it still be 78**, cuz theres backspace
-// solution: if oprClicked is true AND if (num2===""), dont operate and just let it be
-// (aka, let the other * to be num2's value)
-// but then 78** => * => NaN* (its cuz num2 is no more "")
-// updated solution: change from (num2==="") to (typeof num2!==Number) to allow all operators
-// current mechanism: 78** => * ==> 78** => + => 78*+ 
-
+// solution: if oprClicked is true and if num2==="" (ex: 78** instead of 78*2*)
+// => simply updates old operator to the current one
+// current mechanism: 78* => + => 78+ => / => 78/
 
 // bug 3
 // 78// => Infinity/ (makes sense cuz num2="" or +num2 = 0)
 // need to make it becomes 78/
-// or even better, just let it be 78//, cuz theres backspace
+// solved together with bug 2
 
 // bug 4
 // 78= => "" 
-// need to let it be, to give the user a chance to fix it by typing an opr, say, 78=+ => 78+
-// or typing a num, say, 78=0 => 780
-// or even better, just let it be 78//, cuz theres backspace
+// need to make it becomes 78
+// solved together with bug 5 (unintentional)
+// new problem: 78 => = => 78 => = => 0 (cuz clear() after num1=operate())
+// need to make it remains being 78
+// solution: if num2==="", just let num1 be
 
 // bug 5
 // 78+2= => 80 => 3 => 78+23
