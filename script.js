@@ -27,7 +27,7 @@ function operate() {
         return multiply(+num1, +num2);
     } else if (operator === "/"){
         return divide(+num1, +num2);
-    } else if (operator === ""){ // to fix a later bug
+    } else if (operator === ""){ // to fix bug 5
         return add(+num1, +num2);
     }
 }
@@ -57,10 +57,14 @@ numBtns.forEach(btn => {
 oprBtns.forEach(btn => {
     btn.addEventListener("click", () => {
         if (oprClicked) { 
-            // 78-2- => 76- => 76-4- => 72- (next num will always stuck being num2 btw)
-            num1 = operate();
-            operator = btn.textContent;
-            num2 = ""; 
+            if (typeof num2 !== Number) { // to fix bug 2
+                num2 = btn.textContent
+            } else {
+                // 78-2- => 76- => 76-4- => 72- (next num will always stuck being num2 btw)
+                num1 = operate();
+                operator = btn.textContent;
+                num2 = "";
+            }
         } else { 
             // here next num will also stuck being num2, cuz nothing turns oprClicked to false
             operator = btn.textContent;
@@ -96,12 +100,18 @@ clearBtn.addEventListener("click", () => {
 // solved by setting oprClicked to false in clear's eventListener
 
 // bug 2
-// 78** => 0* (makes sense cuz num2 = 0)
+// 78** => 0* (makes sense cuz num2="" or +num2 = 0)
 // need to make it becomes 78*
 // or even better, just let it still be 78**, cuz theres backspace
+// solution: if oprClicked is true AND if (num2===""), dont operate and just let it be
+// (aka, let the other * to be num2's value)
+// but then 78** => * => NaN* (its cuz num2 is no more "")
+// updated solution: change from (num2==="") to (typeof num2!==Number) to allow all operators
+// current mechanism: 78** => * ==> 78** => + => 78*+ 
+
 
 // bug 3
-// 78// => Infinity/ (makes sense cuz num2 = 0)
+// 78// => Infinity/ (makes sense cuz num2="" or +num2 = 0)
 // need to make it becomes 78/
 // or even better, just let it be 78//, cuz theres backspace
 
