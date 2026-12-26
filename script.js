@@ -27,6 +27,8 @@ function operate() {
         return multiply(+num1, +num2);
     } else if (operator === "/"){
         return divide(+num1, +num2);
+    } else if (operator === ""){ // to fix a later bug
+        return add(+num1, +num2);
     }
 }
 
@@ -35,7 +37,7 @@ let numBtns = document.querySelectorAll(".num");
 let oprBtns = document.querySelectorAll(".opr");
 let equals = document.querySelector("#equals");
 let oprClicked = false;
-let clear = document.querySelector("#clear");
+let clearBtn = document.querySelector("#clear");
 
 function updateScreen() {
     display.textContent = num1 + operator + num2;
@@ -71,11 +73,50 @@ oprBtns.forEach(btn => {
 
 equals.addEventListener("click", () => {
     display.textContent = operate();
+    clear();
 })
-    
-clear.addEventListener("click", () => {
+
+function clear() {
     num1 = "";
     num2 = "";
     operator = "";
+}
+
+clearBtn.addEventListener("click", () => {
+    clear();
+    oprClicked = false;
     updateScreen();
 })
+
+
+// bugs: 
+
+// bug 1
+// 78-2= => 76 => clear => 78/ => undefined/ 
+// solved by setting oprClicked to false in clear's eventListener
+
+// bug 2
+// 78** => 0* (makes sense cuz num2 = 0)
+// need to make it becomes 78*
+// or even better, just let it still be 78**, cuz theres backspace
+
+// bug 3
+// 78// => Infinity/ (makes sense cuz num2 = 0)
+// need to make it becomes 78/
+// or even better, just let it be 78//, cuz theres backspace
+
+// bug 4
+// 78= => "" 
+// need to let it be, to give the user a chance to fix it by typing an opr, say, 78=+ => 78+
+// or typing a num, say, 78=0 => 780
+// or even better, just let it be 78//, cuz theres backspace
+
+// bug 5
+// 78+2= => 80 => 3 => 78+23
+// need to make it stays at 3
+// solution: after clicking equals; reset num1, num2, operator to "" 
+// (cant reset oprClicked to false cuz want to allow this: 78+2 => 80 => 80+)
+// (so that any number stays being num2)
+// new problem: 78+2= => 80 => 3 => 3+ => undefined+
+// its cuz operator being "" isnt listed in operate() func
+// solution: add else if (operator === "") in operate() func
